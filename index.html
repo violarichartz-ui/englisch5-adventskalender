@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English Advent Calendar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cosy, curious, a small surprise every morning for 10-year-olds
+   IDEA: a snowy row of British terraced houses at night; every lit window is a door
+   PICTURE: six coloured house fronts with roofs, chimneys and snow, 24 numbered windows
+   COLOUR and TYPE: night blue, brick red, holly green, mustard, star gold; Mountains of Christmas + Fredoka
+   LAYOUT: title band, the street as hero, a modal card for each riddle and its reward picture */
+:root{color-scheme:dark;--bg:#0c1d36;--snow:#eef4fb;--mute:#a9bcd6;--red:#c8243a;--gold:#f4b938;--green:#3fb37f;--card:#fdfcf8;--cink:#14243d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0,#1b3a66,#0c1d36 60%);color:var(--snow);font:17px/1.5 Fredoka,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:1}
+header{position:relative;z-index:2;max-width:1180px;margin:0 auto;padding:18px max(4vw,16px) 8px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:end;justify-content:space-between}
+h1{font:700 clamp(32px,5.4vw,52px)/1.05 "Mountains of Christmas",Fredoka,serif;margin:0;text-wrap:balance}
+h1 small{display:block;font:500 16px/1.3 Fredoka,sans-serif;color:var(--mute);margin-top:6px}
+.count{color:var(--gold);font-weight:600;white-space:nowrap}
+main{position:relative;z-index:2;max-width:1180px;margin:0 auto;padding:8px max(2vw,8px) 32px}
+.street{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;align-items:end;padding-top:40px;position:relative}
+.street::after{content:"";position:absolute;left:-2vw;right:-2vw;bottom:-22px;height:30px;background:linear-gradient(#f4f8fd,#bccde3);border-radius:50% 50% 0 0/100% 100% 0 0;z-index:-1}
+.house{position:relative;background:var(--c);padding:14px 12px 18px;display:grid;gap:12px;border-left:3px solid #0003}
+.house:nth-child(odd){padding-top:26px}
+.house::before{content:"";position:absolute;left:-3px;right:0;bottom:100%;height:38px;background:#2b2f45;clip-path:polygon(0 100%,8% 0,92% 0,100% 100%)}
+.house::after{content:"";position:absolute;right:18%;bottom:calc(100% + 26px);width:18%;height:28px;background:#7a3a2a;box-shadow:0 -6px 0 -2px #eef4fb}
+.house .snowcap{position:absolute;left:-3px;right:0;bottom:calc(100% + 30px);height:10px;background:#eef4fb;border-radius:6px 6px 2px 2px}
+.win{position:relative;aspect-ratio:1;border:0;padding:0;background:#ffe9a8;border-radius:8px 8px 4px 4px;box-shadow:inset 0 0 0 4px #fdfcf8,0 3px 0 #0004;perspective:600px;overflow:visible}
+.win .pic{position:absolute;inset:4px;border-radius:5px;overflow:hidden;background:#fff6d6;display:grid;place-items:center}
+.win .pic svg{width:90%;height:90%}
+.win .leaf{position:absolute;inset:4px;border-radius:5px;background:var(--d);transform-origin:left center;backface-visibility:hidden;transition:transform .7s cubic-bezier(.3,1.3,.5,1);display:grid;place-items:center;box-shadow:inset 0 0 0 2px #0002}
+.win .leaf b{font:700 clamp(20px,3vw,32px)/1 Fredoka;color:#fdfcf8;text-shadow:0 2px 0 #0003}
+.win .leaf i{position:absolute;right:10%;top:50%;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.win.open .leaf{transform:rotateY(-105deg)}
+.win.locked .leaf{filter:saturate(.8) brightness(.92)}
+.win.locked .leaf b{opacity:.55}
+.win.locked .leaf i{background:#0003}
+.win:not(.locked):not(.open) .leaf b{color:#fff6d6}
+.win.today .leaf{box-shadow:inset 0 0 0 2px #0002,0 0 0 3px var(--gold),0 0 18px #f4b938aa}
+.win.solved .pic::after{content:"✓";position:absolute;right:4px;bottom:2px;font-weight:700;color:var(--green);font-size:16px}
+.door{height:42px;width:42%;margin:4px auto 0;background:#14243d;border-radius:20px 20px 0 0;box-shadow:inset 0 0 0 3px #fdfcf8}
+.help{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 32px;padding:40px 8px 0;color:var(--mute);max-width:1000px}
+.help b{color:var(--snow)}
+.ov{position:fixed;inset:0;z-index:5;background:#050d1acc;display:none;align-items:center;justify-content:center;padding:16px}
+.ov.on{display:flex}
+.card{background:var(--card);color:var(--cink);border-radius:18px;width:min(640px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:clamp(18px,4vw,30px);box-shadow:0 20px 60px #000a;border-top:10px solid var(--red)}
+.card h2{font:700 clamp(28px,4vw,38px)/1.05 "Mountains of Christmas",Fredoka,serif;margin:0 0 6px;color:var(--red)}
+.card .sub{color:#5a6a82;margin:0 0 14px;font-size:16px}
+.q{font-size:21px;font-weight:500;margin:0 0 6px}
+.qd{color:#5a6a82;margin:0 0 14px;font-size:16px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.opt{background:#eef2f8;border:2px solid #cfd8e6;color:var(--cink);border-radius:12px;padding:12px 14px;min-height:48px;text-align:left;font-size:18px}
+.opt:hover{border-color:var(--cink)}
+.opt.right{background:#d8f3e5;border-color:var(--green)}
+.opt.wrong{background:#fbe0e4;border-color:var(--red);animation:shake .3s}
+.pics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.pics .opt{text-align:center;padding:8px;display:grid;gap:4px;justify-items:center;font-size:16px}
+.pics .opt svg{width:100%;max-width:110px;aspect-ratio:1}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.inrow{display:flex;gap:10px;flex-wrap:wrap}
+.inrow input{flex:1 1 200px;font:500 20px Fredoka;padding:10px 14px;border:2px solid #cfd8e6;border-radius:12px;min-height:48px;color:var(--cink);background:#fff}
+.go{background:var(--red);color:#fff;border:0;border-radius:12px;padding:12px 22px;min-height:48px;font-weight:600;font-size:18px}
+.go.gold{background:var(--gold);color:var(--cink)}
+.ghost{background:none;border:1px solid #9aabc4;color:#5a6a82;border-radius:999px;padding:8px 14px;min-height:44px}
+.line{min-height:58px;border:2px dashed #cfd8e6;border-radius:12px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.pool{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.tile{background:#eef2f8;border:2px solid #cfd8e6;color:var(--cink);border-radius:10px;width:48px;height:52px;font:700 22px Fredoka;text-transform:uppercase}
+.fb{min-height:28px;margin:14px 0 0;font-weight:500}
+.fb.ok{color:#1f7a50}.fb.no{color:var(--red)}
+.foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px;align-items:center}
+.reveal{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:18px;align-items:center}
+.reveal .big{background:#fff6d6;border-radius:16px;aspect-ratio:1;display:grid;place-items:center;animation:popin .6s cubic-bezier(.3,1.4,.5,1)}
+.reveal .big svg{width:88%;height:88%}
+@keyframes popin{from{transform:scale(.3) rotate(-8deg);opacity:0}}
+.word{font:700 30px/1.1 Fredoka;color:var(--cink);margin:0 0 4px}
+.word small{display:block;font:400 16px Fredoka;color:#5a6a82}
+.fact{background:#eef2f8;border-radius:12px;padding:12px 14px;margin-top:14px}
+.fact p{margin:0}
+.dep{display:inline-block;vertical-align:middle;margin-left:6px;border:1px solid currentColor;background:none;color:inherit;opacity:.55;border-radius:6px;font:600 11px/1 Fredoka,sans-serif;padding:3px 5px;min-height:0;cursor:pointer}
+.dep:hover,.dep[aria-expanded=true]{opacity:1}
+.de{display:block;font-size:14px;font-weight:400;opacity:.8;margin-top:3px;font-style:italic}
+.de[hidden]{display:none}
+@media(max-width:760px){.street{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:64px}.help{grid-template-columns:1fr}.pics{grid-template-columns:repeat(2,minmax(0,1fr))}.reveal{grid-template-columns:1fr;justify-items:center}.reveal .big{width:min(220px,70vw)}}
+@media(prefers-reduced-motion:reduce){#snow{display:none}.win .leaf{transition:none}.reveal .big,.opt.wrong{animation:none}}
+.sp{flex:none;width:44px;height:44px;border:1px solid #cfd8e6;border-radius:12px;background:#eef2f8;color:var(--cink);display:inline-grid;place-items:center;vertical-align:middle;margin-left:8px;cursor:pointer}
+.snd{position:fixed;left:12px;right:12px;bottom:12px;max-width:560px;margin:0 auto;background:#fff;color:#14243d;border:3px solid #14243d;border-radius:18px;padding:12px 14px;z-index:30;font-size:16px;line-height:1.35}
+.snd b{display:block;font-size:19px;margin-bottom:4px}.snd ol{margin:4px 0 8px;padding-left:20px}
+.snd button{min-height:44px;border:0;border-radius:12px;background:var(--gold);font-weight:700;padding:0 16px}
+.q .sp{float:left;margin:0 10px 4px 0}
+.diag{background:#eef2f8;border-radius:12px;padding:10px 14px;font-size:16px;line-height:1.5}
+.tonprobe{margin-top:6px;background:transparent;color:var(--snow);border:1px solid #ffffff55;border-radius:12px;min-height:44px;padding:0 16px;font:600 16px Fredoka}
+.apo{flex:none;width:52px;min-height:48px;border:2px solid #cfd8e6;border-radius:12px;background:#fff6d6;color:var(--cink);font:700 28px/1 Fredoka,sans-serif;cursor:pointer}
+.apo:active{background:#f4b938}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<header>
+  <h1>The English Advent Calendar<small>24 doors – 24 English riddles · Year 5<button class="dep" type="button" aria-expanded="false" title="Auf Deutsch anzeigen">DE</button><span class="de" hidden>Jeden Tag ein Türchen. Löse das Rätsel, dann siehst du das Bild dahinter.</span></small></h1>
+  <div class="count" id="count"></div>
+</header>
+<main>
+  <div class="street" id="street"></div>
+  <div class="help">
+    <p><b>How does it work?</b> Every day, one door is new. Click on the door with today's number and answer the riddle. Then the door is open!<button class="dep" type="button" aria-expanded="false" title="Auf Deutsch anzeigen">DE</button><span class="de" hidden>Jeden Tag kommt ein Türchen dazu. Klicke auf die Zahl von heute und löse das Rätsel. Dann geht das Türchen auf. Verpasste Türchen kannst du jederzeit nachholen.</span></p>
+    <p><b>Not easy?</b> No problem! After a wrong answer there's a tip. Open doors stay open in this browser.<button class="dep" type="button" aria-expanded="false" title="Auf Deutsch anzeigen">DE</button><span class="de" hidden>Nach einer falschen Antwort bekommst du einen Tipp. Geöffnete Türchen bleiben in diesem Browser offen.</span></p>
+    <p><b>Listen!</b> Click on 🔊 and you can hear the riddle.<button class="dep" type="button" aria-expanded="false" title="Auf Deutsch anzeigen">DE</button><span class="de" hidden>Klicke auf den Lautsprecher, dann wird das Rätsel vorgelesen.</span><br><button class="tonprobe" id="sndTest" type="button" title="Für Lehrkräfte: prüft Pieptöne und Vorlesen">🔊 Tonprobe</button></p>
+  </div>
+</main>
+<div class="snd" id="snd" role="alert" hidden>
+  <b>Kein Ton zu hören?</b>
+  <ol>
+    <li>Lauter stellen. Beim iPhone den Stumm-Schalter an der Seite ausschalten.</li>
+    <li>Den Kalender direkt im Browser öffnen (Safari, Chrome oder Edge). In manchen Apps ist das Vorlesen gesperrt.</li>
+    <li>Am Computer: Chrome oder Edge funktionieren am zuverlässigsten.</li>
+  </ol>
+  <button id="sndOk" type="button">OK</button>
+</div>
+<div class="ov" id="ov"><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
+
+<script>
+/* =====================================================================
+   KALENDERDATEN – hier wird der Inhalt gepflegt.
+   • Jedes Türchen: {tag, bild, typ, ...Rätsel..., wort, de, fakt:[englisch, deutsch]}
+     typ "pick": Bildauswahl. optionen = 4 Bildnamen, das erste ist richtig.
+     typ "mc":   Auswahl. opts = Antworten, a = Nummer der richtigen (ab 0).
+     typ "in":   Eintippen. a = erlaubte Antworten. Kurzformen werden erkannt.
+     typ "word": Buchstaben ordnen. a = Lösungswort (Bild wird als Hilfe gezeigt).
+     h = Tipp nach einem Fehler (deutsch).
+   • Grammatik nur bis G13, Vokabeln bis Unit 2 Station 2 (Green Line 1).
+   • Türchen öffnen sich ab ihrem Datum im Dezember. Für die Lehrkraft:
+     Adresse mit #alle am Ende öffnen → alle Türchen sind sofort offen.
+   ===================================================================== */
+const DOORS=[
+{tag:1,bild:"star",typ:"pick",q:"I'm yellow. I'm on top of the Christmas tree. What am I?",qde:"Ich bin gelb und ganz oben auf dem Weihnachtsbaum.",optionen:["star","bell","snowman","present"],h:"Schau ganz oben auf den Baum!",wort:"star",de:"der Stern",fakt:["Lots of families have got a star or an angel on top of their tree.","Viele Familien haben einen Stern oder einen Engel auf der Baumspitze."]},
+{tag:2,bild:"snowman",typ:"in",q:"one snowman – two ___",a:["snowmen"],h:"Wie bei man – men: der Plural ist unregelmäßig.",wort:"snowman",de:"der Schneemann",fakt:["A snowman has got a carrot nose. One snowman, two snowmen!","Ein Schneemann hat eine Karottennase. Im Plural heißt es snowmen, nicht snowmans."]},
+{tag:3,bild:"robin",typ:"pick",q:"I'm a small bird. I'm brown and red. In Britain, I'm on lots of Christmas cards. What am I?",qde:"Ein kleiner brauner Vogel mit roter Brust, auf vielen britischen Weihnachtskarten.",optionen:["robin","reindeer","candle","cracker"],h:"Ein Vogel – such die Flügel!",wort:"robin",de:"das Rotkehlchen",fakt:["Robins are on lots of British Christmas cards. Why? Long ago, the postmen in Britain had red jackets. Their name was „robins“!","Früher trugen britische Briefträger rote Jacken und hießen deshalb „robins“. Darum ist das Rotkehlchen auf so vielen Weihnachtskarten."]},
+{tag:4,bild:"stocking",typ:"mc",q:"The stockings ___ at the fireplace.",opts:["are","is","am","be"],a:0,h:"the stockings = they → ?",wort:"stocking",de:"der Weihnachtsstrumpf",fakt:["On Christmas Eve, British children have got big stockings at the fireplace or next to the bed. In the morning, there are little presents in them.","An Heiligabend hängen britische Kinder große Strümpfe an den Kamin oder ans Bett. Am Morgen sind kleine Geschenke darin."]},
+{tag:5,bild:"cracker",typ:"word",a:"cracker",q:"Look at the picture. Put the letters in the right order.",h:"Es beginnt mit C und hat 7 Buchstaben.",wort:"cracker",de:"der Knallbonbon",fakt:["Two people pull a cracker … BANG! In it, there's a paper hat, a joke and a little toy. The first crackers are from London, from 1847.","Zwei Leute ziehen, es knallt, und drin sind Papierkrone, Witz und Spielzeug. Erfunden hat ihn der Londoner Konditor Tom Smith um 1847."]},
+{tag:6,bild:"reindeer",typ:"in",satz:1,q:"Make a question: Father Christmas has got nine reindeer.",a:["Has Father Christmas got nine reindeer?", "Has he got nine reindeer?"],h:"Has nach vorne: Has Father Christmas got …?",wort:"reindeer",de:"das Rentier",fakt:["One reindeer, two reindeer: the plural is the same word! The most famous reindeer is Rudolph. He's got a red nose.","Ein Rentier, zwei Rentiere: Im Englischen bleibt reindeer im Plural gleich. Am bekanntesten ist Rudolph mit der roten Nase."]},
+{tag:7,bild:"candle",typ:"in",satz:1,q:"Übersetze ins Englische: „Auf dem Tisch sind vier Kerzen.“",a:["There are four candles on the table.", "On the table there are four candles.", "There are 4 candles on the table.", "On the table there are 4 candles."],h:"Mehrere Kerzen → There are …",wort:"candle",de:"die Kerze",fakt:["In British churches, children have got a „Christingle“: an orange with a red ribbon, sweets and a candle.","In britischen Kirchen basteln Kinder eine „Christingle“: eine Orange mit rotem Band, Süßigkeiten und einer Kerze."]},
+{tag:8,bild:"present",typ:"in",q:"Lily has got a present. ___ present is very big!",a:["her"],h:"Lily = sie → ihr …",wort:"present",de:"das Geschenk",fakt:["In Britain, the presents are under the tree. Children open them on the morning of the 25th of December.","In Großbritannien liegen die Geschenke unter dem Baum. Ausgepackt wird am Morgen des 25. Dezember."]},
+{tag:9,bild:"holly",typ:"pick",q:"I'm a plant. I've got green leaves and red berries. What am I?",qde:"Eine Pflanze mit grünen, stacheligen Blättern und roten Beeren.",optionen:["holly","tree","candycane","bell"],h:"Achte auf die roten Beeren.",wort:"holly",de:"die Stechpalme",fakt:["Holly is green in winter. In Britain, it's on doors, on cards and on the Christmas pudding.","Die Stechpalme bleibt im Winter grün. Man findet sie an Türen, auf Karten und als Deko auf dem Christmas Pudding."]},
+{tag:10,bild:"jumper",typ:"in",q:"My Christmas jumper is red and white. Red and white are ___. (Farben)",a:["colours","colors"],h:"Farbe = colour, Plural …",wort:"Christmas jumper",de:"der Weihnachtspulli",fakt:["In December, there's „Christmas Jumper Day“ at lots of British schools. Everyone has got a funny jumper – and the money is for children in need.","Im Dezember ist an vielen britischen Schulen „Christmas Jumper Day“: Alle tragen lustige Pullis und spenden für Kinder in Not."]},
+{tag:11,bild:"bell",typ:"pick",q:"Ding-dong! I'm gold and I'm very noisy. What am I?",qde:"Ding-dong! Ich bin golden und sehr laut.",optionen:["bell","star","present","candle"],h:"Was macht „Ding-dong“?",wort:"bell",de:"die Glocke",fakt:["On Christmas morning, the church bells in Britain are very noisy. Ding-dong!","Am Weihnachtsmorgen läuten in Großbritannien überall die Kirchenglocken."]},
+{tag:12,bild:"letter",typ:"in",satz:1,q:"Ask for the place: Father Christmas is at the North Pole.",a:["Where is Father Christmas?", "Where's Father Christmas?", "Where is he?", "Where's he?"],h:"Frage nach dem Ort: Where is …?",wort:"letter",de:"der Brief",fakt:["Children in Britain send letters to Father Christmas. And the post sends answers!","Britische Kinder schreiben Briefe an Father Christmas, und die Royal Mail schickt sogar Antworten zurück."]},
+{tag:13,bild:"gingerbread",typ:"pick",q:"I'm a little man, but I'm a biscuit! I'm brown. What am I?",qde:"Ich bin ein kleiner Mann, aber eigentlich ein Keks.",optionen:["gingerbread","snowman","santa","robin"],h:"Ein Keks in Menschenform.",wort:"gingerbread man",de:"der Lebkuchenmann",fakt:["Gingerbread men are brown biscuits with white lines. Lots of families make gingerbread houses too.","Gingerbread men sind Lebkuchenmänner mit Zuckerguss. Viele Familien bauen auch Lebkuchenhäuser."]},
+{tag:14,bild:"snowflake",typ:"in",satz:1,q:"Write the sentence in the plural: The snowflake is white.",a:["The snowflakes are white."],h:"snowflake → snowflakes, is → are",wort:"snowflake",de:"die Schneeflocke",fakt:["Every snowflake has got six arms. And people say: no two snowflakes are the same!","Jede Schneeflocke hat sechs Arme, und man sagt, keine gleicht der anderen."]},
+{tag:15,bild:"carols",typ:"word",a:"carols",q:"Christmas songs in English are … Put the letters in the right order.",h:"Es beginnt mit C.",wort:"carols",de:"die Weihnachtslieder",fakt:["In December, carol singers are in the streets. They sing at the doors – and sometimes there are mince pies for them!","Im Dezember ziehen Carol Singers von Tür zu Tür und singen. Oft bekommen sie Mince Pies oder Geld für einen guten Zweck."]},
+{tag:16,bild:"tree",typ:"in",q:"Is there a big tree in Trafalgar Square? – Yes, ___.",a:["there is"],h:"Kurzantwort mit there: Yes, there …",wort:"Christmas tree",de:"der Weihnachtsbaum",fakt:["Every year, there's a very big tree from Norway in Trafalgar Square in London. It's a thank-you from Norway.","Seit 1947 schenkt Norwegen London jedes Jahr einen riesigen Baum als Dank für die Hilfe im Zweiten Weltkrieg."]},
+{tag:17,bild:"mistletoe",typ:"pick",q:"I'm a green plant with white berries. Two people under me? Kiss!",qde:"Grüne Pflanze mit weißen Beeren. Wer drunter steht, bekommt einen Kuss!",optionen:["mistletoe","holly","tree","candycane"],h:"Weiße Beeren, nicht rote!",wort:"mistletoe",de:"der Mistelzweig",fakt:["In Britain and the USA, there's mistletoe at the door. Two people under the mistletoe? Kiss!","In Großbritannien und den USA hängt ein Mistelzweig über der Tür. Wer drunter steht, bekommt einen Kuss."]},
+{tag:18,bild:"sleigh",typ:"in",q:"Father Christmas has got ___ old sleigh.",a:["an"],h:"old beginnt mit einem Vokal-Laut.",wort:"sleigh",de:"der Schlitten",fakt:["On Christmas Eve, children in the USA and in Britain watch Santa's trip on the internet. Where is the sleigh now?","An Heiligabend verfolgen Kinder im Internet, wo Santas Schlitten gerade ist. Das amerikanische Militär (NORAD) „trackt“ ihn seit 1955."]},
+{tag:19,bild:"pudding",typ:"in",satz:1,q:"Make a question: The Christmas pudding has got a coin in it.",a:["Has the Christmas pudding got a coin in it?", "Has the pudding got a coin in it?", "Has it got a coin in it?"],h:"Has … got …?",wort:"Christmas pudding",de:"der Christmas Pudding",fakt:["Families make the Christmas pudding in November. Everyone has got a wish! Sometimes there's a coin in the pudding – lucky you!","Der Pudding wird schon im November gemacht, jeder rührt einmal und wünscht sich etwas. Wer die versteckte Münze findet, hat Glück."]},
+{tag:20,bild:"crown",typ:"in",satz:1,q:"Make it negative: I have got a paper hat.",a:["I haven't got a paper hat.", "I have not got a paper hat.", "I've not got a paper hat."],h:"have got → haven't got",wort:"paper hat",de:"die Papierkrone",fakt:["At Christmas dinner, everyone has got a paper hat from a cracker – Grandma and Grandad too!","Beim Weihnachtsessen trägt jeder eine Papierkrone aus dem Cracker, auch Oma und Opa."]},
+{tag:21,bild:"candycane",typ:"in",satz:1,q:"Übersetze ins Englische: „Hast du eine Zuckerstange?“",a:["Have you got a candy cane?", "Have you got a candycane?"],h:"Hast du …? → Have you got …?",wort:"candy cane",de:"die Zuckerstange",fakt:["Candy canes are red and white sweets. They're on lots of Christmas trees in the USA.","Zuckerstangen sind rot-weiß gestreift und hängen in den USA an vielen Weihnachtsbäumen."]},
+{tag:22,bild:"cookies",typ:"in",q:"___ are the cookies for? – For Santa!",a:["who", "whom"],h:"Frage nach einer Person: Für wen?",wort:"milk and cookies",de:"Milch und Kekse",fakt:["In the USA, children have got milk and cookies for Santa Claus on Christmas Eve.","In den USA stellen Kinder an Heiligabend Milch und Kekse für Santa Claus hin."]},
+{tag:23,bild:"mincepie",typ:"pick",q:"I'm small and round. I'm sweet. Father Christmas loves me! What am I?",qde:"Klein, rund und süß. Father Christmas liebt mich!",optionen:["mincepie","pudding","cookies","gingerbread"],h:"Ein kleines Törtchen mit Stern obendrauf.",wort:"mince pie",de:"das Früchtetörtchen",fakt:["In Britain, there's a mince pie for Father Christmas on Christmas Eve – and a carrot for Rudolph.","In Großbritannien bekommt Father Christmas an Heiligabend einen Mince Pie und Rudolph eine Karotte."]},
+{tag:24,bild:"santa",typ:"in",q:"I've got a red coat, a white beard and lots of presents. Who am I? Father ___",a:["christmas"],h:"So heißt der Weihnachtsmann in Großbritannien.",wort:"Father Christmas",de:"der Weihnachtsmann",fakt:["Merry Christmas! In Britain he's „Father Christmas“, in the USA he's „Santa Claus“. Have a great Christmas!","Frohe Weihnachten! In Großbritannien heißt er Father Christmas, in den USA Santa Claus."]}
+];
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const B=(en,de)=>`${en}<button class="dep" type="button" aria-expanded="false" title="Auf Deutsch anzeigen">DE</button><span class="de" hidden>${de}</span>`;
+document.addEventListener("click",e=>{const b=e.target.closest(".dep");if(!b)return;e.stopPropagation();const d=b.nextElementSibling;d.hidden=!d.hidden;b.setAttribute("aria-expanded",String(!d.hidden))},true);
+const norm=s=>" "+s.toLowerCase().replace(/[’‘`´ʼ′‛‚＇ˈ]/g,"'").replace(/\s*'\s*/g,"'").replace(/[!?.,;:„“"…\/–—-]/g," ").replace(/\s+/g," ").trim()+" ";
+const expand=s=>norm(s).replace(/can't/g,"can not").replace(/cannot/g,"can not").replace(/won't/g,"will not").replace(/n't /g," not ").replace(/'m /g," am ").replace(/'re /g," are ").replace(/'ve /g," have ")
+  .replace(/ (what|who|where)'s (\w+) got /g," $1 has $2 got ").replace(/ (it|he|she|there|what|who|where|that|here)'s got /g," $1 has got ").replace(/ (it|he|she|there|what|who|where|that|here)'s /g," $1 is ")
+  .replace(/ favorite /g," favourite ").replace(/ color /g," colour ").replace(/ colors /g," colours ").replace(/\s+/g," ").trim();
+document.addEventListener("pointerdown",e=>{if(e.target.closest(".apo"))e.preventDefault()});
+document.addEventListener("click",e=>{const b=e.target.closest(".apo");if(!b)return;e.preventDefault();const i=b.parentNode.querySelector("input");if(!i||i.disabled)return;
+  const a=i.selectionStart??i.value.length,z=i.selectionEnd??i.value.length;i.value=i.value.slice(0,a)+"'"+i.value.slice(z);i.focus();i.setSelectionRange(a+1,a+1)});
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* ---------- sound: Claude voice, else device voice; beeps as real audio files (iPad-safe) ---------- */
+const AU=(()=>{
+ const TTS=('speechSynthesis' in window)?window.speechSynthesis:null;let voice=null,CT=null,started=false,dismissed=false;
+ const pick=()=>{try{const v=TTS.getVoices();voice=v.find(x=>x.lang==='en-GB')||v.find(x=>/^en/.test(x.lang))||null}catch(e){}};
+ try{pick();TTS.onvoiceschanged=pick}catch(e){}
+ (async()=>{try{if(window.claude&&window.claude.use)CT=await window.claude.use('tts')}catch(e){CT=null}})();
+ const box=()=>document.getElementById('snd');
+ const warn=()=>{const w=box();if(w&&!dismissed)w.hidden=false};
+ const hide=()=>{const w=box();if(w)w.hidden=true};
+ const mkWav=(notes,type,vol,secs)=>{const sr=22050,len=Math.ceil(sr*(secs||notes.length*.09+.3)),d=new Float32Array(len);
+  notes.forEach((f,k)=>{const s0=Math.floor(k*.09*sr),n=Math.floor(.24*sr);for(let i=0;i<n&&s0+i<len;i++){const t=i/sr,env=Math.min(1,t/.015)*Math.exp(-t*12),ph=(f*t)%1;const w=type==='sq'?(ph<.5?1:-1)*.5:(4*Math.abs(ph-.5)-1);d[s0+i]+=w*env*vol}});
+  const b=new ArrayBuffer(44+len*2),v=new DataView(b),W=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  W(0,'RIFF');v.setUint32(4,36+len*2,true);W(8,'WAVE');W(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);W(36,'data');v.setUint32(40,len*2,true);
+  for(let i=0;i<len;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);
+  return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))};
+ let SND=null;try{SND={good:mkWav([523,659,784],'tri',.6),bad:mkWav([220,180],'sq',.25),win:mkWav([523,659,784,1046,784,1046],'tri',.6),quiet:mkWav([],'tri',0,2)}}catch(e){}
+ const el=(()=>{try{const a=new Audio();a.setAttribute('playsinline','');return a}catch(e){return null}})();
+ /* a silent looping sound keeps the iPad's audio open, also with the mute switch on */
+ const unlock=()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{if(el&&SND&&el.paused){if(!el.src)el.src=SND.quiet;el.loop=true;el.play().catch(()=>{})}}catch(e){}};
+ document.addEventListener('pointerdown',unlock,true);document.addEventListener('keydown',unlock,true);
+ const KEEP=[];
+ const browser=ts=>new Promise(res=>{unlock();if(!TTS){warn();res();return}
+  try{if(TTS.paused)TTS.resume();if(TTS.speaking||TTS.pending)TTS.cancel();started=false;let left=ts.length;
+   ts.forEach(t=>{const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';if(voice)u.voice=voice;u.rate=.85;u.volume=1;KEEP.push(u);if(KEEP.length>12)KEEP.shift();
+    u.onstart=()=>{started=true;hide()};u.onend=()=>{if(--left<=0)res()};u.onerror=e=>{if(!/interrupted|canceled/.test(e.error||''))warn();res()};TTS.speak(u)});
+   setTimeout(()=>{if(!started&&!TTS.speaking){warn();res()}},2500)}catch(e){warn();res()}});
+ const say=(...ts)=>{ts=ts.filter(Boolean).map(String);if(!ts.length)return Promise.resolve();
+  if(CT)return CT.speak(ts.map(t=>({text:t,rate:.85,language:'en'}))).catch(e=>{const c=e&&e.code;if(c==='not_granted'){CT=null;return browser(ts)}if(c&&!/stopped|interrupted|replaced|cancel|busy/i.test(c))warn()});
+  return browser(ts)};
+ const stop=()=>{try{CT&&CT.stop()}catch(e){}try{TTS&&(TTS.speaking||TTS.pending)&&TTS.cancel()}catch(e){}};
+ /* beep, then (optionally) speak once the beep is over, so the two never fight on iPad */
+ const beep=(kind,then)=>{unlock();let done=false;const go=()=>{if(!done){done=true;if(then)then()}};
+  try{if(TTS&&(TTS.speaking||TTS.pending))TTS.cancel()}catch(e){}
+  try{if(!SND){go();return}const a=new Audio(kind===1?SND.good:kind==='win'?SND.win:SND.bad);a.setAttribute('playsinline','');a.onended=go;a.onerror=go;a.play().catch(go);setTimeout(go,kind==='win'?1300:900)}catch(e){go()}};
+ /* Tonprobe for teachers: shows step by step what works on this device */
+ const test=d=>{const out=[];const put=()=>{d.innerHTML=out.map(x=>`<div>${x}</div>`).join('')};
+  beep(1);out.push('1. Piepton: wurde gerade abgespielt. Hast du ihn gehört?');
+  out.push('2. Claude-Stimme: '+(CT?'verfügbar':'nicht verfügbar (dann spricht die Stimme des Geräts)'));
+  let nv=0,en=0;try{const v=TTS?TTS.getVoices():[];nv=v.length;en=v.filter(x=>/^en/i.test(x.lang)).length}catch(e){}
+  out.push('3. Sprachausgabe des Geräts: '+(TTS?`vorhanden (${nv} Stimmen, davon ${en} englisch)`:'nicht vorhanden'));
+  out.push('4. Testsatz „Hello! This is a test.“: wird gestartet …');put();
+  const res=t=>{out[3]='4. Testsatz: '+t;put()};
+  setTimeout(()=>{
+   if(CT){CT.speak([{text:'Hello! This is a test.',language:'en',rate:.9}]).then(()=>res('Claude-Stimme hat gesprochen ✓')).catch(e=>res('Claude-Stimme Fehler: '+((e&&e.code)||e)));return}
+   if(!TTS){res('keine Sprachausgabe möglich ✗');return}
+   try{TTS.cancel();const u=new SpeechSynthesisUtterance('Hello! This is a test.');u.lang='en-GB';if(voice)u.voice=voice;let ok=false;u.onstart=()=>{ok=true;res('Gerätestimme hat angefangen zu sprechen ✓')};u.onerror=e=>res('Gerätestimme Fehler: '+(e.error||'unbekannt'));TTS.speak(u);setTimeout(()=>{if(!ok)res('Gerätestimme hat nicht angefangen ✗')},3000)}catch(e){res('Fehler: '+e.message)}},700)};
+ const dismiss=()=>{dismissed=true;hide()};
+ return {say,stop,beep,test,dismiss,unlock};
+})();
+const SPK='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const spk=t=>`<button type="button" class="sp" data-say="${esc(t)}" aria-label="Vorlesen" title="Vorlesen">${SPK}</button>`;
+document.addEventListener('click',e=>{const b=e.target.closest('.sp');if(b){e.preventDefault();AU.say(b.dataset.say)}});
+
+const sayQ=d=>d.q.replace(/\([^)]*\)/g,"").replace(/_{2,}/g," … ").replace(/\s+/g," ").trim();
+const sayWord=d=>d.wort.replace(/\s+/g," ");
+
+/* ---------- pictures ---------- */
+const ST=(x,y,r,c)=>{let p="";for(let k=0;k<10;k++){const a=Math.PI/5*k-Math.PI/2,rr=k%2?r*.45:r;p+=(k?"L":"M")+(x+rr*Math.cos(a)).toFixed(1)+" "+(y+rr*Math.sin(a)).toFixed(1)}return `<path d="${p}Z" fill="${c}"/>`};
+const leaf=(x,y,r,c="#1f7a4a")=>`<path transform="translate(${x} ${y}) rotate(${r})" d="M0 0 q8-10 4-20 q10 2 14-6 q2 10 12 10 q-6 8-2 16 q-10-2-14 6 q-4-8-14-6Z" fill="${c}"/>`;
+const PIC={
+star:`<circle cx="100" cy="100" r="80" fill="#fff0bf"/>${ST(100,104,74,"#f4b938")}${ST(100,104,40,"#ffd766")}`,
+snowman:`<circle cx="100" cy="148" r="44" fill="#fff" stroke="#cfd8e6" stroke-width="3"/><circle cx="100" cy="78" r="32" fill="#fff" stroke="#cfd8e6" stroke-width="3"/><rect x="70" y="38" width="60" height="8" fill="#14243d"/><rect x="80" y="8" width="40" height="34" fill="#14243d"/><rect x="80" y="30" width="40" height="6" fill="#c8243a"/><circle cx="89" cy="72" r="4" fill="#14243d"/><circle cx="111" cy="72" r="4" fill="#14243d"/><path d="M100 80 L132 88 L100 90Z" fill="#f08a24"/><path d="M70 104 Q100 118 130 104 V116 Q100 128 70 116Z" fill="#c8243a"/><rect x="118" y="110" width="12" height="34" fill="#c8243a"/>${[136,154].map(y=>`<circle cx="100" cy="${y}" r="5" fill="#14243d"/>`).join("")}`,
+robin:`<path d="M30 120 L8 104 L14 130Z" fill="#7a5233"/><ellipse cx="98" cy="114" rx="66" ry="52" fill="#9a6a42"/><circle cx="130" cy="84" r="36" fill="#9a6a42"/><path d="M96 92 Q136 70 158 98 Q160 140 124 156 Q92 150 96 92Z" fill="#e2552a"/><circle cx="140" cy="76" r="6" fill="#14243d"/><circle cx="142" cy="74" r="2" fill="#fff"/><path d="M164 84 L186 90 L164 96Z" fill="#f4b938"/><path d="M60 106 Q86 92 104 120 Q78 132 60 106Z" fill="#7a5233"/><path d="M92 164 V186 M112 164 V186 M86 186 H98 M106 186 H118" stroke="#7a5233" stroke-width="4"/>`,
+stocking:`<path d="M70 30 H138 V112 L176 140 Q196 172 164 182 L96 184 Q64 178 70 146Z" fill="#c8243a"/><rect x="62" y="22" width="84" height="32" rx="8" fill="#fff"/>${[90,118,146].map(y=>`<path d="M74 ${y} H136" stroke="#9a1f2b" stroke-width="5" stroke-dasharray="8 8"/>`).join("")}<path d="M140 150 Q166 150 172 172" stroke="#fff" stroke-width="10" fill="none"/>${ST(104,80,12,"#f4b938")}`,
+cracker:`<rect x="62" y="78" width="76" height="44" rx="6" fill="#3fb37f"/><path d="M62 82 L40 72 V128 L62 118Z M138 82 L160 72 V128 L138 118Z" fill="#2e8a5f"/><rect x="18" y="80" width="24" height="40" rx="4" fill="#3fb37f"/><rect x="158" y="80" width="24" height="40" rx="4" fill="#3fb37f"/>${[74,98,122].map(x=>`<rect x="${x}" y="78" width="8" height="44" fill="#f4b938"/>`).join("")}${ST(100,100,10,"#fff")}<path d="M30 80 l-6 -12 M30 120 l-6 12 M170 80 l6 -12 M170 120 l6 12" stroke="#f4b938" stroke-width="3"/>`,
+reindeer:`<path d="M70 70 L50 30 M58 46 L36 44 M54 38 L62 16 M130 70 L150 30 M142 46 L164 44 M146 38 L138 16" stroke="#6b4428" stroke-width="7" stroke-linecap="round"/><ellipse cx="60" cy="88" rx="16" ry="10" fill="#9a6a42" transform="rotate(-30 60 88)"/><ellipse cx="140" cy="88" rx="16" ry="10" fill="#9a6a42" transform="rotate(30 140 88)"/><path d="M68 80 Q100 60 132 80 Q140 140 112 172 Q100 180 88 172 Q60 140 68 80Z" fill="#9a6a42"/><ellipse cx="100" cy="150" rx="26" ry="20" fill="#c99872"/><circle cx="86" cy="106" r="7" fill="#14243d"/><circle cx="114" cy="106" r="7" fill="#14243d"/><circle cx="88" cy="104" r="2.5" fill="#fff"/><circle cx="116" cy="104" r="2.5" fill="#fff"/><circle cx="100" cy="140" r="14" fill="#e8283c"/><circle cx="95" cy="135" r="4" fill="#ff9aa6"/>`,
+candle:`<ellipse cx="100" cy="176" rx="60" ry="10" fill="#cfd8e6"/><rect x="74" y="70" width="52" height="104" rx="6" fill="#fdfcf8" stroke="#cfd8e6" stroke-width="3"/><rect x="74" y="96" width="52" height="10" fill="#c8243a"/><rect x="74" y="140" width="52" height="10" fill="#c8243a"/><path d="M100 70 V58" stroke="#14243d" stroke-width="3"/><path d="M100 20 Q120 44 100 60 Q80 44 100 20Z" fill="#f4b938"/><path d="M100 34 Q110 48 100 58 Q90 48 100 34Z" fill="#fff4c2"/>${leaf(46,172,-20)}${leaf(128,170,10)}<circle cx="78" cy="168" r="6" fill="#c8243a"/><circle cx="124" cy="168" r="6" fill="#c8243a"/>`,
+present:`<rect x="34" y="78" width="132" height="100" rx="6" fill="#c8243a"/><rect x="26" y="62" width="148" height="26" rx="6" fill="#e03a50"/><rect x="88" y="62" width="24" height="116" fill="#f4b938"/><path d="M100 62 Q60 20 52 46 Q50 66 100 62Z M100 62 Q140 20 148 46 Q150 66 100 62Z" fill="#f4b938" stroke="#d99a1c" stroke-width="3"/><circle cx="100" cy="60" r="10" fill="#d99a1c"/>`,
+holly:`${leaf(40,110,-30)}${leaf(100,60,40,"#2a8a55")}${leaf(110,120,-60,"#1f7a4a")}${leaf(70,150,10,"#2a8a55")}<circle cx="96" cy="104" r="14" fill="#d0213a"/><circle cx="116" cy="98" r="14" fill="#e8283c"/><circle cx="106" cy="120" r="14" fill="#c8243a"/><circle cx="92" cy="100" r="4" fill="#ff9aa6"/>`,
+jumper:`<path d="M60 30 L40 40 L12 110 L36 120 L50 84 V180 H150 V84 L164 120 L188 110 L160 40 L140 30 Q100 56 60 30Z" fill="#c8243a"/><path d="M60 30 Q100 56 140 30" stroke="#fff" stroke-width="8" fill="none"/><path d="M50 160 H150" stroke="#fff" stroke-width="10" stroke-dasharray="10 6"/><path d="M50 92 L60 82 L70 92 L80 82 L90 92 L100 82 L110 92 L120 82 L130 92 L140 82 L150 92" stroke="#fff" stroke-width="5" fill="none"/><path d="M100 102 L124 140 H76Z" fill="#3fb37f"/>${ST(100,100,8,"#f4b938")}`,
+bell:`<path d="M100 30 Q150 34 150 110 L166 150 H34 L50 110 Q50 34 100 30Z" fill="#f4b938"/><path d="M100 30 Q130 34 134 110 L146 150 H116 Q120 80 100 30Z" fill="#ffd766"/><circle cx="100" cy="162" r="14" fill="#d99a1c"/><path d="M100 30 Q70 6 60 24 Q60 36 100 30Z M100 30 Q130 6 140 24 Q140 36 100 30Z" fill="#c8243a"/><path d="M30 120 q-12 6 -8 18 M170 120 q12 6 8 18" stroke="#f4b938" stroke-width="4" fill="none"/>`,
+letter:`<rect x="24" y="52" width="152" height="104" rx="6" fill="#fdfcf8" stroke="#cfd8e6" stroke-width="3"/><path d="M24 58 L100 116 L176 58" stroke="#cfd8e6" stroke-width="3" fill="none"/><rect x="138" y="64" width="26" height="30" fill="#c8243a"/>${ST(151,79,8,"#f4b938")}<text x="38" y="134" font-family="Fredoka" font-size="13" fill="#14243d">To: Father Christmas</text><text x="38" y="148" font-family="Fredoka" font-size="11" fill="#5a6a82">The North Pole</text>`,
+gingerbread:`<path d="M100 22 a30 30 0 1 1 -0.1 0Z" fill="#b8703a"/><path d="M76 74 H124 L168 92 Q178 108 160 112 L128 102 L138 168 Q140 186 120 182 L100 140 L80 182 Q60 186 62 168 L72 102 L40 112 Q22 108 32 92Z" fill="#b8703a"/><circle cx="90" cy="48" r="5" fill="#fff"/><circle cx="110" cy="48" r="5" fill="#fff"/><path d="M88 62 Q100 72 112 62" stroke="#fff" stroke-width="4" fill="none"/>${[100,120].map(y=>`<circle cx="100" cy="${y}" r="6" fill="#c8243a"/>`).join("")}<path d="M44 98 q6 6 12 0 M144 98 q6 6 12 0 M70 172 q8 -6 16 0 M114 172 q8 -6 16 0" stroke="#fff" stroke-width="4" fill="none"/>`,
+snowflake:`<circle cx="100" cy="100" r="86" fill="#1b3a66"/><g stroke="#cfe6f5" stroke-width="7" stroke-linecap="round">${[0,60,120].map(r=>`<path transform="rotate(${r} 100 100)" d="M100 26 V174 M100 50 l-16 -16 M100 50 l16 -16 M100 150 l-16 16 M100 150 l16 16"/>`).join("")}</g><circle cx="100" cy="100" r="10" fill="#fff"/>`,
+carols:`<rect x="20" y="150" width="160" height="30" fill="#eef4fb"/>${[[60,"#c8243a"],[100,"#3a5f91"],[140,"#3fb37f"]].map(([x,c])=>`<path d="M${x-18} 172 L${x-12} 104 H${x+12} L${x+18} 172Z" fill="${c}"/><circle cx="${x}" cy="88" r="16" fill="#f2c9a0"/><ellipse cx="${x}" cy="96" rx="5" ry="4" fill="#14243d"/><rect x="${x-14}" y="122" width="28" height="20" fill="#fdfcf8" stroke="#14243d" stroke-width="2"/>`).join("")}<text x="40" y="50" font-size="30" fill="#f4b938">♪</text><text x="96" y="36" font-size="34" fill="#f4b938">♫</text><text x="150" y="56" font-size="28" fill="#f4b938">♪</text>`,
+tree:`<rect x="90" y="160" width="20" height="24" fill="#6b4428"/><path d="M100 26 L140 80 H122 L156 124 H134 L172 164 H28 L66 124 H44 L78 80 H60Z" fill="#1f7a4a"/>${[[84,92,"#c8243a"],[118,100,"#f4b938"],[70,138,"#5ab0ff"],[104,130,"#c8243a"],[136,146,"#5ab0ff"],[96,154,"#f4b938"]].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="8" fill="${c}"/>`).join("")}${ST(100,26,20,"#f4b938")}`,
+mistletoe:`<path d="M100 10 V60" stroke="#c8243a" stroke-width="6"/><path d="M80 52 Q100 40 120 52 Q100 66 80 52Z" fill="#c8243a"/><path d="M100 60 Q80 100 60 130 M100 60 Q120 100 140 130 M100 60 V140" stroke="#5a8a3a" stroke-width="5" fill="none"/>${[[60,120,-40],[50,140,10],[140,120,40],[150,140,-10],[100,130,90],[90,150,30],[112,150,-30]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="22" ry="10" fill="#7fb04a" transform="rotate(${r} ${x} ${y})"/>`).join("")}${[[86,112],[112,112],[100,118],[72,146],[128,146]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="#fdfcf8" stroke="#cfd8e6"/>`).join("")}`,
+sleigh:`<path d="M20 160 H170 Q196 160 190 140" stroke="#f4b938" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M50 160 V140 M140 160 V140" stroke="#f4b938" stroke-width="6"/><path d="M30 70 Q40 60 50 70 L60 110 H150 Q160 80 176 74 Q186 74 180 92 Q170 140 140 144 H56 Q34 140 30 70Z" fill="#c8243a"/><path d="M60 110 H150" stroke="#f4b938" stroke-width="5"/><rect x="72" y="52" width="40" height="40" fill="#3fb37f"/><rect x="88" y="52" width="8" height="40" fill="#f4b938"/><rect x="110" y="66" width="30" height="26" fill="#5ab0ff"/>`,
+pudding:`<ellipse cx="100" cy="164" rx="80" ry="16" fill="#fdfcf8" stroke="#cfd8e6" stroke-width="3"/><path d="M36 160 Q36 60 100 58 Q164 60 164 160Z" fill="#4a2a1a"/>${[[70,120],[120,130],[96,146],[140,108],[60,146]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#2a170d"/>`).join("")}<path d="M44 96 Q60 108 70 92 Q84 110 100 92 Q116 110 130 92 Q140 108 156 96 Q150 62 100 60 Q50 62 44 96Z" fill="#fdfcf8"/>${leaf(70,58,-30)}${leaf(112,46,30,"#2a8a55")}<circle cx="100" cy="52" r="8" fill="#c8243a"/><circle cx="110" cy="58" r="7" fill="#e8283c"/>`,
+crown:`<path d="M24 150 V70 L58 104 L80 50 L100 98 L120 50 L142 104 L176 70 V150Z" fill="#f4b938"/><path d="M24 150 V70 L58 104 L80 50 L100 98 L100 150Z" fill="#ffd766"/><rect x="24" y="132" width="152" height="18" fill="#d99a1c"/>${[[56,126],[100,122],[144,126]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="#c8243a"/>`).join("")}`,
+candycane:`<path d="M120 184 V70 Q120 30 86 30 Q52 30 52 64" stroke="#fdfcf8" stroke-width="26" fill="none" stroke-linecap="round"/><path d="M120 184 V70 Q120 30 86 30 Q52 30 52 64" stroke="#c8243a" stroke-width="26" fill="none" stroke-dasharray="14 14"/><path d="M126 180 V72 Q126 40 98 36" stroke="#fff" stroke-width="4" fill="none" opacity=".6"/><path d="M90 160 l20 -8 l-6 20Z" fill="#1f7a4a"/>`,
+cookies:`<ellipse cx="90" cy="160" rx="80" ry="18" fill="#fdfcf8" stroke="#cfd8e6" stroke-width="3"/>${[[56,140],[96,146],[76,118]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="26" fill="#d9a05b"/><circle cx="${x-8}" cy="${y-6}" r="4" fill="#5b3a24"/><circle cx="${x+8}" cy="${y+2}" r="4" fill="#5b3a24"/><circle cx="${x-2}" cy="${y+10}" r="3" fill="#5b3a24"/>`).join("")}<path d="M138 60 H178 L172 170 H144Z" fill="#fdfcf8" stroke="#cfd8e6" stroke-width="3"/><path d="M141 90 H175" stroke="#cfd8e6" stroke-width="2"/>`,
+mincepie:`<ellipse cx="100" cy="150" rx="84" ry="18" fill="#fdfcf8" stroke="#cfd8e6" stroke-width="3"/><path d="M38 140 L46 100 H154 L162 140Z" fill="#c88a4a"/>${Array.from({length:9},(_,k)=>`<path d="M${46+k*13} 100 L${42+k*15} 140" stroke="#a96d35" stroke-width="2"/>`).join("")}<ellipse cx="100" cy="100" rx="54" ry="14" fill="#e0aa6a"/>${ST(100,98,22,"#f2c98a")}<circle cx="70" cy="96" r="2" fill="#fff"/><circle cx="130" cy="100" r="2" fill="#fff"/>`,
+santa:`<path d="M40 86 Q60 20 128 30 Q160 40 170 80Z" fill="#c8243a"/><circle cx="172" cy="80" r="14" fill="#fdfcf8"/><rect x="34" y="78" width="132" height="22" rx="11" fill="#fdfcf8"/><circle cx="100" cy="122" r="40" fill="#f2c9a0"/><path d="M52 124 Q56 196 100 196 Q144 196 148 124 Q130 150 100 146 Q70 150 52 124Z" fill="#fdfcf8"/><path d="M76 148 Q100 136 124 148 Q100 160 76 148Z" fill="#fdfcf8" stroke="#e6ebf2" stroke-width="2"/><circle cx="86" cy="116" r="5" fill="#14243d"/><circle cx="114" cy="116" r="5" fill="#14243d"/><circle cx="76" cy="132" r="8" fill="#f4a0a0" opacity=".7"/><circle cx="124" cy="132" r="8" fill="#f4a0a0" opacity=".7"/><circle cx="100" cy="132" r="7" fill="#e89a8a"/>`
+};
+const svg=(k,lab="")=>`<svg viewBox="0 0 200 200" role="img" aria-label="${esc(lab||k)}">${PIC[k]||""}</svg>`;
+const LABEL={star:"star",bell:"bell",snowman:"snowman",present:"present",robin:"robin",reindeer:"reindeer",candle:"candle",cracker:"cracker",holly:"holly",tree:"tree",candycane:"candy cane",gingerbread:"gingerbread man",santa:"Father Christmas",mistletoe:"mistletoe",mincepie:"mince pie",pudding:"pudding",cookies:"cookies"};
+
+/* ---------- state + dates ---------- */
+const KEY="advent-en5";let S={};try{S=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const ALL=location.hash==="#alle";
+const now=new Date(),M=now.getMonth(),Dd=now.getDate();
+const LAST=22; /* letzte Englischstunde: ab dem 22.12. sind alle Türchen offen */
+const avail=t=>ALL||(M===11&&Dd>=Math.min(t,LAST))||M===0;
+const today=M===11&&Dd<=24?Dd:0;
+const HOUSES=["#a63a2e","#2f6a52","#c9922a","#3a5f91","#7a3d6a","#2f7d86"],DCOL=["#5b2a22","#1f4a39","#8a5f15","#22406a","#4f2546","#1d5960"];
+const ORDER=[7,15,2,21,10,18, 13,1,24,5,12,20, 9,17,4,23,11,3, 16,6,19,14,22,8];
+function draw(){
+  const cols=[0,1,2,3,4,5].map(h=>ORDER.filter((_,i)=>i%6===h));
+  $("#street").innerHTML=cols.map((nums,h)=>`<div class="house" style="--c:${HOUSES[h]};--d:${DCOL[h]}"><span class="snowcap"></span>${nums.map(n=>{const d=DOORS[n-1],o=!!S[n],a=avail(n);
+    return `<button class="win ${o?"open solved":""} ${a?"":"locked"} ${n===today&&!o?"today":""}" data-n="${n}" aria-label="Door ${n}${o?" (open)":a?"":" (locked)"}"><span class="pic">${o?svg(d.bild):""}</span><span class="leaf"><b>${n}</b><i></i></span></button>`}).join("")}<div class="door"></div></div>`).join("");
+  $("#street").querySelectorAll(".win").forEach(b=>b.onclick=()=>openDoor(+b.dataset.n));
+  const c=Object.keys(S).length;$("#count").textContent=`${c} / 24 doors open`;
+}
+const ov=$("#ov"),card=$("#card");
+function showCard(h){card.innerHTML=h;ov.classList.add("on");card.scrollTop=0;const f=card.querySelector("input,.opt,.tile,button.go");f&&f.focus()}
+function close(){AU.stop();ov.classList.remove("on");draw()}
+ov.addEventListener("click",e=>{if(e.target===ov)close()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&ov.classList.contains("on"))close()});
+
+function openDoor(n){
+  const d=DOORS[n-1];
+  if(S[n])return reveal(n,false);
+  if(!avail(n)){const u=Math.min(n,LAST),left=u-(M===11?Dd:0);showCard(`<h2>Wait and see!</h2><p>${B(`Door ${n} opens on the ${u}${u===1||u===21?"st":u===2||u===22?"nd":u===3?"rd":"th"} of December.${M===11&&left>0?` That's in ${left} day${left>1?"s":""}.`:""}`,`Türchen ${n} geht erst am ${u}. Dezember auf.`)}</p><div class="foot"><span></span><button class="go" id="x">OK</button></div>`);$("#x").onclick=close;return}
+  let tries=0;
+  let body="",inst="";
+  if(d.typ==="pick"){inst=B("Click on the right picture.","Klicke auf das richtige Bild.");body=`<div class="pics">${shuffle(d.optionen.map((k,i)=>[k,i])).map(([k,i])=>`<button class="opt" data-k="${i}">${svg(k,LABEL[k])}<span>${esc(LABEL[k]||k)}</span></button>`).join("")}</div>`}
+  if(d.typ==="mc"){inst=B("Choose the right answer.","Wähle die richtige Antwort.");body=`<div class="opts">${shuffle(d.opts.map((o,i)=>[o,i])).map(([o,i])=>`<button class="opt" data-k="${i}">${esc(o)}</button>`).join("")}</div>`}
+  if(d.typ==="in"){inst=d.satz?B("Write the whole sentence.","Schreib den ganzen Satz."):B("Write the answer.","Schreib die Antwort.");body=`<form class="inrow" id="f"><input id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Antwort"><button type="button" class="apo" title="Apostroph einfügen" aria-label="Apostroph einfügen">'</button><button class="go">Check</button></form>`}
+  if(d.typ==="word"){inst="";let L=shuffle([...d.a.toUpperCase()]);if(L.join("")===d.a.toUpperCase())L.reverse();
+    body=`<div style="width:140px;margin:0 auto 10px;background:#fff6d6;border-radius:12px">${svg(d.bild)}</div><div class="line" id="line" aria-label="Dein Wort"></div><div class="pool" id="pool">${L.map((c,i)=>`<button class="tile" data-i="${i}">${esc(c)}</button>`).join("")}</div><button class="go" id="chk" disabled>Check</button>`}
+  showCard(`<h2>Door ${n}</h2><p class="q">${d.typ==="word"||/Übersetze/.test(d.q)?"":spk(sayQ(d))}${d.qde?B(esc(d.q),esc(d.qde)):esc(d.q)}</p>${inst?`<p class="qd">${inst}</p>`:""}${body}<p class="fb" id="fb" aria-live="polite"></p><div class="foot"><button class="ghost" id="x">Close</button></div>`);
+  $("#x").onclick=close;const fb=$("#fb");
+  const ok=()=>{AU.beep(1);fb.className="fb ok";fb.textContent=shuffle(["Great!","Well done!","Super!","Very good!"])[0];card.querySelectorAll("button:not(#x)").forEach(b=>b.disabled=true);S[n]=1;save();setTimeout(()=>reveal(n,true),900)};
+  const no=()=>{AU.beep(0);tries++;fb.className="fb no";
+    let extra=tries>=2&&(d.typ==="in"||d.typ==="word")?(d.satz?` Der Satz beginnt mit: <b>${esc(d.a[0].split(" ")[0])} …</b>`:` Erster Buchstabe: <b>${esc((Array.isArray(d.a)?d.a[0]:d.a)[0].toUpperCase())}</b>`):"";
+    fb.innerHTML=B("Sorry, that's wrong. Try again!","Leider falsch. Versuch es nochmal!")+`<span style="display:block;font-weight:400;margin-top:6px">💡 Tipp: ${esc(d.h||"")}${extra}</span>`};
+  if(d.typ==="pick"||d.typ==="mc"){const right=d.typ==="pick"?0:d.a;card.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(+b.dataset.k===right){b.classList.add("right");ok()}else{b.classList.add("wrong");b.disabled=true;no()}})}
+  if(d.typ==="in"){const inp=$("#inp");$("#f").onsubmit=e=>{e.preventDefault();if(!inp.value.trim())return;if(d.a.some(a=>expand(a)===expand(inp.value)))ok();else{inp.select();no()}}}
+  if(d.typ==="word"){const line=$("#line"),pool=$("#pool"),chk=$("#chk");
+    card.querySelectorAll(".tile").forEach(b=>b.onclick=()=>{(b.parentNode===pool?line:pool).appendChild(b);chk.disabled=pool.children.length>0});
+    chk.onclick=()=>{const w=[...line.children].map(b=>b.textContent).join("");if(w===d.a.toUpperCase())ok();else no()}}
+}
+function reveal(n,fresh){
+  const d=DOORS[n-1];
+  showCard(`<h2>${n===24?"Merry Christmas!":`Door ${n}`}</h2><div class="reveal"><div class="big" style="${fresh?"":"animation:none"}">${svg(d.bild,d.wort)}</div><div><p class="word">${esc(d.wort)}${spk(sayWord(d))}<small>${esc(d.de)}</small></p>
+  <div class="fact"><p>${spk(d.fakt[0])} ${B(esc(d.fakt[0]),esc(d.fakt[1]))}</p></div></div></div>
+  <div class="foot"><span style="color:#5a6a82;font-size:15px">${Object.keys(S).length} / 24</span><button class="go gold" id="x">Back to the calendar</button></div>`);
+  $("#x").onclick=close;
+  if(fresh)AU.beep("win",()=>{if(card.querySelector(".reveal"))AU.say(sayWord(d)+".",d.fakt[0])})}
+draw();
+$("#sndOk").onclick=()=>AU.dismiss();
+$("#sndTest").onclick=()=>{showCard(`<h2>Tonprobe</h2><p class="sub">Für Lehrkräfte: Das Gerät spielt einen Piepton und liest einen Testsatz vor.</p><div class="diag" id="diag"></div><div class="foot"><button class="ghost" id="x">Schließen</button><button class="go" id="g">Nochmal testen</button></div>`);$("#x").onclick=close;const run=()=>AU.test($("#diag"));$("#g").onclick=run;run()};
+addEventListener("hashchange",()=>location.reload());
+
+/* ---------- snow ---------- */
+const cv=$("#snow"),cx=cv.getContext("2d");let fl=[];
+const rs=()=>{cv.width=innerWidth;cv.height=innerHeight;fl=Array.from({length:Math.min(120,innerWidth/9)},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*2.4+.6,s:Math.random()*.6+.3,w:Math.random()*6}))};
+addEventListener("resize",rs);rs();
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches)(function tick(t){cx.clearRect(0,0,cv.width,cv.height);cx.fillStyle="rgba(255,255,255,.85)";
+  for(const f of fl){f.y+=f.s;f.x+=Math.sin(t/1500+f.w)*.3;if(f.y>cv.height){f.y=-4;f.x=Math.random()*cv.width}cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()}
+  requestAnimationFrame(tick)})(0);
+}
+</script>
+</body>
+</html>
